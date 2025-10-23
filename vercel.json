@@ -37,13 +37,7 @@
       ]
     }
   ],
-  "functions": {
-    "app/api/**/*.js": {
-      "runtime": "nodejs18.x"
-    }
-  },
   "buildCommand": "npm run build",
   "outputDirectory": ".",
-  "installCommand": "npm install",
-  "framework": null
+  "installCommand": "npm install"
 }
