@@ -5,9 +5,9 @@
   "main": "index.html",
   "scripts": {
     "dev": "npx serve . -p 3000",
+    "preview": "npx serve . -p 4173",
     "build": "echo \"Build complete - static files ready for deployment\"",
     "start": "npx serve . -p 3000",
-    "preview": "npx serve . -p 4173",
     "deploy": "vercel --prod",
     "deploy:preview": "vercel",
     "lint": "echo \"No linting configured\"",
@@ -26,6 +26,7 @@
     "node": ">=22.11.0"
   },
   "dependencies": {
-    "@farcaster/miniapp-sdk": "^0.2.1"
+    "@farcaster/miniapp-sdk": "^0.2.1",
+    "serve": "^14.2.0"
   }
 }

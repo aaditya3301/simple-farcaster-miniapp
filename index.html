@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,7 +11,6 @@
     <meta name="fc:miniapp"
         content='{"version":"1","imageUrl":"https://simple-farcaster-miniapp.vercel.app/assets/screenshot-main.png","button":{"title":"Open App","action":{"type":"launch_miniapp","name":"Simple Farcaster Mini App","url":"https://simple-farcaster-miniapp.vercel.app","splashImageUrl":"https://simple-farcaster-miniapp.vercel.app/assets/splash-200x200.png","splashBackgroundColor":"#8B5CF6"}}}' />
 </head>
-
 <body>
     <div id="app">
         <header>
@@ -46,8 +44,7 @@
                 <section class="app-info">
                     <h2>App Information</h2>
                     <p><strong>Name:</strong> Simple Farcaster Mini App</p>
-                    <p><strong>Description:</strong> A basic Hello World Mini App demonstrating Farcaster SDK
-                        integration</p>
+                    <p><strong>Description:</strong> A basic Hello World Mini App demonstrating Farcaster SDK integration</p>
                     <p><strong>Environment:</strong> <span id="environment">Unknown</span></p>
                     <p><strong>Last Updated:</strong> <span id="last-updated"></span></p>
                 </section>
@@ -61,7 +58,6 @@
 
     <!-- Load Farcaster Mini App SDK -->
     <script type="module">
-        // Try to import SDK, but handle gracefully if it fails
         try {
             const { sdk } = await import('@farcaster/miniapp-sdk');
             window.farcasterSdk = sdk;
@@ -71,7 +67,8 @@
             console.log('Will wait for injected SDK from Farcaster client');
         }
     </script>
+
+    <!-- Main script -->
     <script type="module" src="script.js"></script>
 </body>
-
 </html>
