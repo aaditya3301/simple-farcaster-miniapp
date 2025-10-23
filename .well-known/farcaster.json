@@ -1,25 +1,28 @@
 {
-  "name": "Simple Farcaster Mini App",
-  "subtitle": "Hello World Mini App",
-  "description": "A simple Hello World Farcaster Mini App demonstrating basic functionality including user authentication, profile display, and SDK integration",
-  "iconUrl": "https://simple-farcaster-miniapp.vercel.app/assets/icon-1024x1024.png",
-  "homeUrl": "https://simple-farcaster-miniapp.vercel.app",
-  "splashImageUrl": "https://simple-farcaster-miniapp.vercel.app/assets/splash-200x200.png",
-  "splashBackgroundColor": "#8B5CF6",
-  "primaryCategory": "social",
-  "tags": [
-    "hello-world",
-    "demo",
-    "miniapp",
-    "farcaster",
-    "web3"
-  ],
-  "screenshotUrls": [
-    "https://simple-farcaster-miniapp.vercel.app/assets/screenshot-main.png"
-  ],
   "accountAssociation": {
     "header": "eyJmaWQiOjEsInR5cGUiOiJjdXN0b2R5Iiwia2V5IjoiMHgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIn0",
     "payload": "eyJkb21haW4iOiJzaW1wbGUtZmFyY2FzdGVyLW1pbmlhcHAudmVyY2VsLmFwcCJ9",
     "signature": "MHg..."
+  },
+  "miniapp": {
+    "version": "1",
+    "name": "Simple Farcaster Mini App",
+    "subtitle": "Hello World Mini App",
+    "description": "A simple Hello World Farcaster Mini App demonstrating basic functionality including user authentication, profile display, and SDK integration",
+    "iconUrl": "https://simple-farcaster-miniapp.vercel.app/assets/icon-1024x1024.png",
+    "homeUrl": "https://simple-farcaster-miniapp.vercel.app",
+    "splashImageUrl": "https://simple-farcaster-miniapp.vercel.app/assets/splash-200x200.png",
+    "splashBackgroundColor": "#8B5CF6",
+    "primaryCategory": "social",
+    "tags": [
+      "hello-world",
+      "demo",
+      "miniapp",
+      "farcaster",
+      "web3"
+    ],
+    "screenshotUrls": [
+      "https://simple-farcaster-miniapp.vercel.app/assets/screenshot-main.png"
+    ]
   }
 }
