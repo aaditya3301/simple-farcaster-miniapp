@@ -1,27 +1,23 @@
-// Simple Farcaster Mini App - Following Official Documentation
-// Properly imports and uses sdk.actions.ready()
+// Simple Farcaster Mini App - FIXED for Race Condition
+// Waits for DOMContentLoaded before calling sdk.actions.ready()
 
-// CRITICAL: Call sdk.actions.ready() as soon as SDK is available
-async function callSDKReady() {
-    console.log("🚀 Attempting to call sdk.actions.ready()...");
+// CRITICAL: Ensure SDK is ready - FIXED VERSION
+async function ensureSDKReady() {
+    console.log("🚀 Waiting for Farcaster SDK to be available...");
     
     let attempts = 0;
-    const maxAttempts = 20; // 2 seconds max (reduced from 5 seconds)
+    const maxAttempts = 100; // 10 seconds max (increased for slow devices)
     
+    // Poll until SDK is available
     while (attempts < maxAttempts) {
         attempts++;
         
-        // Only log every 5th attempt to reduce spam
-        if (attempts % 5 === 1 || attempts <= 3) {
-            console.log(`Attempt ${attempts}: Checking for SDK...`);
-        }
-        
-        // Check for imported SDK
+        // Check for imported SDK first
         if (window.farcasterSdk?.actions?.ready) {
-            console.log("✅ Imported Farcaster SDK detected! Calling ready()...");
+            console.log("✅ Imported Farcaster SDK found! Calling ready()...");
             try {
                 await window.farcasterSdk.actions.ready();
-                console.log("� SUCCESS: sSdk.actions.ready() called - splash screen should be hidden!");
+                console.log("🎉 SUCCESS: sdk.actions.ready() called - splash screen should be hidden!");
                 return true;
             } catch (error) {
                 console.error("❌ Error calling ready():", error);
@@ -31,7 +27,7 @@ async function callSDKReady() {
         
         // Check for injected SDK (fallback)
         if (window.farcaster?.actions?.ready) {
-            console.log("✅ Injected Farcaster SDK detected! Calling ready()...");
+            console.log("✅ Injected Farcaster SDK found! Calling ready()...");
             try {
                 await window.farcaster.actions.ready();
                 console.log("🎉 SUCCESS: window.farcaster.actions.ready() called - splash screen should be hidden!");
@@ -42,7 +38,11 @@ async function callSDKReady() {
             }
         }
         
-        // Wait 100ms before next attempt
+        // Only log progress occasionally to avoid spam
+        if (attempts === 1 || attempts % 20 === 0) {
+            console.log(`Still waiting for SDK... (attempt ${attempts}/${maxAttempts})`);
+        }
+        
         await new Promise(resolve => setTimeout(resolve, 100));
     }
     
@@ -50,9 +50,6 @@ async function callSDKReady() {
     console.log("💡 To test splash screen behavior, use the Farcaster Mini App preview tool");
     return false;
 }
-
-// Call ready immediately when script loads
-callSDKReady();
 
 // App state
 let appState = {
@@ -266,5 +263,13 @@ async function initializeApp() {
     }
 }
 
-// Start the app when DOM is loaded
-document.addEventListener("DOMContentLoaded", initializeApp);
+// CRITICAL FIX: Wait for DOMContentLoaded before calling ready()
+document.addEventListener("DOMContentLoaded", async () => {
+    console.log("📄 DOM loaded, now calling SDK ready...");
+    
+    // Call SDK ready FIRST (before app initialization)
+    await ensureSDKReady();
+    
+    // Then initialize the app
+    await initializeApp();
+});
