@@ -4,27 +4,32 @@ let sdk = null;
 
 // Try to load SDK, but gracefully handle if not available
 try {
-    // This will work when properly bundled or in Farcaster client
-    if (typeof window !== 'undefined' && window.farcaster) {
-        sdk = window.farcaster;
+    // Check for the real Farcaster SDK first
+    if (typeof window !== 'undefined') {
+        // Check if SDK was loaded by the HTML script
+        if (window.farcasterSdk) {
+            sdk = window.farcasterSdk;
+            console.log('Using pre-loaded Farcaster SDK');
+        } else if (window.farcaster) {
+            sdk = window.farcaster;
+            console.log('Using window.farcaster SDK');
+        } else {
+            throw new Error('SDK not available');
+        }
     } else {
-        // Mock SDK for development/testing
-        console.warn('Farcaster SDK not available - using mock for development');
-        sdk = {
-            actions: {
-                ready: async () => console.log('Mock SDK ready called')
-            },
-            context: null // No user context in mock
-        };
+        throw new Error('Window not available');
     }
 } catch (error) {
     console.warn('Failed to load Farcaster SDK, using mock:', error);
-    // Fallback mock SDK
+    // Fallback mock SDK for development/testing
     sdk = {
         actions: {
-            ready: async () => console.log('Mock SDK ready called')
+            ready: async () => {
+                console.log('Mock SDK ready called - app would be ready in real Farcaster client');
+                return Promise.resolve();
+            }
         },
-        context: null
+        context: null // No user context in mock
     };
 }
 
@@ -127,6 +132,10 @@ async function initializeApp() {
         // Initialize Farcaster SDK first
         await initializeFarcasterSDK();
         
+        // Call sdk.actions.ready() IMMEDIATELY after SDK initialization
+        // This is critical to hide the splash screen
+        await callSDKReady();
+        
         // Update current time
         updateCurrentTime();
         
@@ -151,9 +160,6 @@ async function initializeApp() {
         
         // Update app status
         appReadyStatusElement.textContent = 'App is ready! ✅';
-        
-        // Call sdk.actions.ready() to hide splash screen and signal app is ready
-        await callSDKReady();
         
     } catch (error) {
         console.error('Error initializing app:', error);

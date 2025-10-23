@@ -55,6 +55,12 @@
         </footer>
     </div>
 
+    <!-- Load Farcaster Mini App SDK -->
+    <script type="module">
+        // Load the Farcaster SDK before our app script
+        import { sdk } from '@farcaster/miniapp-sdk';
+        window.farcasterSdk = sdk;
+    </script>
     <script type="module" src="script.js"></script>
 </body>
 
