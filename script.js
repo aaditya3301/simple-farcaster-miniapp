@@ -33,6 +33,51 @@ try {
     };
 }
 
+// CRITICAL: Call sdk.actions.ready() as soon as possible
+// This function will keep trying until SDK is available or timeout
+async function waitForSDKAndCallReady() {
+    const maxAttempts = 50; // 5 seconds max wait
+    const delayMs = 100; // Check every 100ms
+    
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        try {
+            // Try to get SDK from any available source
+            let currentSdk = sdk;
+            if (!currentSdk && typeof window !== 'undefined') {
+                if (window.farcasterSdk) {
+                    currentSdk = window.farcasterSdk;
+                } else if (window.farcaster) {
+                    currentSdk = window.farcaster;
+                }
+            }
+            
+            if (currentSdk && currentSdk.actions && currentSdk.actions.ready) {
+                console.log(`SDK found on attempt ${attempt + 1}, calling ready()...`);
+                await currentSdk.actions.ready();
+                console.log('SUCCESS: sdk.actions.ready() called - splash screen should be hidden');
+                return true;
+            }
+            
+            // Wait before next attempt
+            if (attempt < maxAttempts - 1) {
+                await new Promise(resolve => setTimeout(resolve, delayMs));
+            }
+            
+        } catch (error) {
+            console.error(`Ready call attempt ${attempt + 1} failed:`, error);
+            if (attempt < maxAttempts - 1) {
+                await new Promise(resolve => setTimeout(resolve, delayMs));
+            }
+        }
+    }
+    
+    console.warn('Failed to call sdk.actions.ready() after all attempts - app may not be in Farcaster client');
+    return false;
+}
+
+// Start trying to call ready immediately
+waitForSDKAndCallReady();
+
 // App state
 let appState = {
     isLoaded: false,
@@ -107,14 +152,24 @@ async function callSDKReady() {
     try {
         console.log('Calling sdk.actions.ready()...');
         
+        // Try to get SDK from multiple possible sources
+        let currentSdk = sdk;
+        if (!currentSdk && typeof window !== 'undefined') {
+            if (window.farcasterSdk) {
+                currentSdk = window.farcasterSdk;
+            } else if (window.farcaster) {
+                currentSdk = window.farcaster;
+            }
+        }
+        
         // Ensure SDK and actions are available
-        if (!sdk || !sdk.actions || !sdk.actions.ready) {
+        if (!currentSdk || !currentSdk.actions || !currentSdk.actions.ready) {
             console.warn('SDK ready method not available - app may not be running in Farcaster client');
             return;
         }
         
         // Call ready to hide splash screen
-        await sdk.actions.ready();
+        await currentSdk.actions.ready();
         console.log('Successfully called sdk.actions.ready() - splash screen should be hidden');
         
     } catch (error) {
@@ -129,12 +184,11 @@ async function initializeApp() {
     try {
         console.log('Initializing Farcaster Mini App...');
         
-        // Initialize Farcaster SDK first
-        await initializeFarcasterSDK();
+        // Note: sdk.actions.ready() is already being called immediately when script loads
+        // No need to call it again here
         
-        // Call sdk.actions.ready() IMMEDIATELY after SDK initialization
-        // This is critical to hide the splash screen
-        await callSDKReady();
+        // Initialize Farcaster SDK
+        await initializeFarcasterSDK();
         
         // Update current time
         updateCurrentTime();
