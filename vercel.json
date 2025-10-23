@@ -1,22 +1,12 @@
 {
-  "headers": [
+  "redirects": [
     {
       "source": "/.well-known/farcaster.json",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/json"
-        },
-        {
-          "key": "Access-Control-Allow-Origin",
-          "value": "*"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=3600"
-        }
-      ]
-    },
+      "destination": "https://api.farcaster.xyz/miniapps/hosted-manifest/019a1084-6ac9-6721-5b65-cea5a7487af4",
+      "statusCode": 307
+    }
+  ],
+  "headers": [
     {
       "source": "/(.*)",
       "headers": [
