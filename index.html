@@ -61,10 +61,15 @@
 
     <!-- Load Farcaster Mini App SDK -->
     <script type="module">
-        // Import and make SDK available globally
-        import { sdk } from '@farcaster/miniapp-sdk';
-        window.farcasterSdk = sdk;
-        console.log('Farcaster SDK imported and available');
+        // Try to import SDK, but handle gracefully if it fails
+        try {
+            const { sdk } = await import('@farcaster/miniapp-sdk');
+            window.farcasterSdk = sdk;
+            console.log('✅ Farcaster SDK imported successfully');
+        } catch (error) {
+            console.log('⚠️ SDK import failed (normal in browser):', error.message);
+            console.log('Will wait for injected SDK from Farcaster client');
+        }
     </script>
     <script type="module" src="script.js"></script>
 </body>

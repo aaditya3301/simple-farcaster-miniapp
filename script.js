@@ -6,11 +6,15 @@ async function callSDKReady() {
     console.log("🚀 Attempting to call sdk.actions.ready()...");
     
     let attempts = 0;
-    const maxAttempts = 50; // 5 seconds max
+    const maxAttempts = 20; // 2 seconds max (reduced from 5 seconds)
     
     while (attempts < maxAttempts) {
         attempts++;
-        console.log(`Attempt ${attempts}: Checking for SDK...`);
+        
+        // Only log every 5th attempt to reduce spam
+        if (attempts % 5 === 1 || attempts <= 3) {
+            console.log(`Attempt ${attempts}: Checking for SDK...`);
+        }
         
         // Check for imported SDK
         if (window.farcasterSdk?.actions?.ready) {
@@ -42,7 +46,8 @@ async function callSDKReady() {
         await new Promise(resolve => setTimeout(resolve, 100));
     }
     
-    console.log("⏰ Timeout: No Farcaster SDK found (probably local testing)");
+    console.log("⏰ Timeout: No Farcaster SDK found (testing in browser - this is normal)");
+    console.log("💡 To test splash screen behavior, use the Farcaster Mini App preview tool");
     return false;
 }
 
