@@ -1,76 +1,9 @@
-// Import Farcaster Mini App SDK
-// Note: In a real deployment, this would be bundled or loaded via CDN
-let sdk = null;
+// Farcaster Mini App - Proper SDK Integration
+// This follows the official Farcaster documentation pattern
 
-// Try to load SDK, but gracefully handle if not available
-try {
-    // Check for the real Farcaster SDK first
-    if (typeof window !== 'undefined') {
-        // Check if SDK was loaded by the HTML script
-        if (window.farcasterSdk) {
-            sdk = window.farcasterSdk;
-            console.log('Using pre-loaded Farcaster SDK');
-        } else if (window.farcaster) {
-            sdk = window.farcaster;
-            console.log('Using window.farcaster SDK');
-        } else {
-            throw new Error('SDK not available');
-        }
-    } else {
-        throw new Error('Window not available');
-    }
-} catch (error) {
-    console.warn('Failed to load Farcaster SDK, using mock:', error);
-    // Fallback mock SDK for development/testing
-    sdk = {
-        actions: {
-            ready: async () => {
-                console.log('Mock SDK ready called - app would be ready in real Farcaster client');
-                return Promise.resolve();
-            }
-        },
-        context: null // No user context in mock
-    };
-}
-
-// Call sdk.actions.ready() to hide splash screen after app is fully loaded
-async function waitForSDKAndCallReady() {
-    try {
-        console.log('App interface is ready, calling sdk.actions.ready()...');
-
-        // Debug: Check what's available
-        console.log('Available SDK sources:', {
-            windowFarcasterSdk: !!window.farcasterSdk,
-            windowFarcaster: !!window.farcaster,
-            localSdk: !!sdk
-        });
-
-        // Get SDK from window (should be available by now)
-        let currentSdk = window.farcasterSdk || window.farcaster || sdk;
-
-        if (currentSdk && currentSdk.actions && currentSdk.actions.ready) {
-            console.log('SDK found, calling ready()...');
-            // Call ready to hide splash screen - app interface is now ready
-            await currentSdk.actions.ready();
-            console.log('SUCCESS: sdk.actions.ready() called - splash screen hidden, app visible');
-            return true;
-        } else {
-            console.warn('SDK not available - app may not be running in Farcaster client');
-            console.log('SDK debug info:', {
-                currentSdk: !!currentSdk,
-                hasActions: !!(currentSdk && currentSdk.actions),
-                hasReady: !!(currentSdk && currentSdk.actions && currentSdk.actions.ready)
-            });
-            return false;
-        }
-
-    } catch (error) {
-        console.error('Error calling sdk.actions.ready():', error);
-        return false;
-    }
-}
-
-// Don't call ready immediately - wait until app is fully loaded
+// Check if we're in development mode (for mock SDK)
+const isDevelopment = !window.farcaster && !window.farcasterSdk && 
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
 // App state
 let appState = {
@@ -86,153 +19,115 @@ let appState = {
     environment: 'unknown'
 };
 
-// DOM elements
-const loadingElement = document.getElementById('loading');
-const contentElement = document.getElementById('content');
-const authStatusElement = document.getElementById('auth-status');
-const usernameElement = document.getElementById('username');
-const displayNameElement = document.getElementById('display-name');
-const currentTimeElement = document.getElementById('current-time');
-const appReadyStatusElement = document.getElementById('app-ready-status');
-const appVersionElement = document.getElementById('app-version');
-const sdkStatusElement = document.getElementById('sdk-status');
-const uptimeElement = document.getElementById('uptime');
-const environmentElement = document.getElementById('environment');
-const lastUpdatedElement = document.getElementById('last-updated');
+// DOM elements (will be initialized when DOM is ready)
+let loadingElement, contentElement, authStatusElement, usernameElement, displayNameElement;
+let currentTimeElement, appReadyStatusElement, appVersionElement, sdkStatusElement;
+let uptimeElement, environmentElement, lastUpdatedElement;
 
-// Initialize Farcaster SDK
-async function initializeFarcasterSDK() {
+// Wait for real Farcaster SDK to be available
+async function waitForFarcasterSDK() {
+    console.log("⏳ Waiting for Farcaster SDK...");
+    
+    return new Promise(resolve => {
+        const check = () => {
+            if (window.farcaster?.actions?.ready) {
+                console.log("✅ Farcaster SDK detected");
+                resolve(window.farcaster);
+            } else if (isDevelopment) {
+                console.log("🔧 Development mode - using mock SDK");
+                // Mock SDK for development only
+                const mockSdk = {
+                    actions: {
+                        ready: async () => {
+                            console.log('Mock SDK ready called - app would be ready in real Farcaster client');
+                            return Promise.resolve();
+                        }
+                    },
+                    context: {
+                        user: {
+                            username: 'demo-user',
+                            displayName: 'Demo User'
+                        }
+                    }
+                };
+                resolve(mockSdk);
+            } else {
+                console.log("⏳ Still waiting for Farcaster SDK...");
+                setTimeout(check, 100);
+            }
+        };
+        check();
+    });
+}
+
+// Call sdk.actions.ready() to hide splash screen
+async function callSDKReady(sdk) {
     try {
-        console.log('Initializing Farcaster SDK...');
-        sdkStatusElement.textContent = 'SDK Status: Initializing...';
-
-        // Check if SDK is available
-        if (!sdk) {
-            throw new Error('Farcaster SDK not available');
-        }
-
-        // Verify SDK has required methods
-        if (!sdk.actions) {
-            throw new Error('SDK actions not available');
-        }
-
-        // Determine environment
-        if (sdk.context && sdk.context.user) {
-            appState.environment = 'farcaster';
-            environmentElement.textContent = 'Farcaster Client';
-        } else if (window.farcaster) {
-            appState.environment = 'farcaster-no-user';
-            environmentElement.textContent = 'Farcaster Client (No User)';
-        } else {
-            appState.environment = 'development';
-            environmentElement.textContent = 'Development Mode';
-        }
-
-        appState.sdkInitialized = true;
-        sdkStatusElement.textContent = 'SDK Status: Initialized';
-        console.log('Farcaster SDK initialized successfully');
-
+        console.log("🎯 Calling sdk.actions.ready()...");
+        await sdk.actions.ready();
+        console.log("🎉 SDK ready called successfully - splash screen should be hidden");
+        return true;
     } catch (error) {
-        console.error('Failed to initialize Farcaster SDK:', error);
-        sdkStatusElement.textContent = 'SDK Status: Failed';
-        appState.environment = 'error';
-        environmentElement.textContent = 'Error';
-        throw new Error(`SDK initialization failed: ${error.message}`);
+        console.error('Error calling sdk.actions.ready():', error);
+        return false;
     }
 }
 
-
-
-// Initialize the app
-async function initializeApp() {
-    try {
-        console.log('Initializing Farcaster Mini App...');
-
-        // Initialize Farcaster SDK
-        await initializeFarcasterSDK();
-
-        // Update current time
-        updateCurrentTime();
-
-        // Set up time update interval
-        setInterval(updateCurrentTime, 1000);
-
-        // Set up uptime update interval
-        setInterval(updateUptime, 1000);
-
-        // Initialize app info
-        initializeAppInfo();
-
-        // Initialize SDK and authenticate user
-        await authenticateUser();
-
-        // Mark app as loaded and ready
-        appState.isLoaded = true;
-
-        // Hide loading screen and show content
-        loadingElement.classList.add('hidden');
-        contentElement.classList.remove('hidden');
-
-        // Update app status
-        appReadyStatusElement.textContent = 'App is ready! ✅';
-
-        // Small delay to ensure DOM is fully rendered and avoid jitter
-        await new Promise(resolve => setTimeout(resolve, 100));
-
-        // CRITICAL: Call sdk.actions.ready() ONLY after interface is fully loaded and ready
-        // This hides the splash screen and shows the app content
-        await waitForSDKAndCallReady();
-        console.log('App initialization complete - interface should be visible');
-
-    } catch (error) {
-        console.error('Error initializing app:', error);
-        handleInitializationError(error);
-    }
+// Initialize DOM elements
+function initializeDOMElements() {
+    loadingElement = document.getElementById('loading');
+    contentElement = document.getElementById('content');
+    authStatusElement = document.getElementById('auth-status');
+    usernameElement = document.getElementById('username');
+    displayNameElement = document.getElementById('display-name');
+    currentTimeElement = document.getElementById('current-time');
+    appReadyStatusElement = document.getElementById('app-ready-status');
+    appVersionElement = document.getElementById('app-version');
+    sdkStatusElement = document.getElementById('sdk-status');
+    uptimeElement = document.getElementById('uptime');
+    environmentElement = document.getElementById('environment');
+    lastUpdatedElement = document.getElementById('last-updated');
 }
 
 // Authenticate user through Farcaster SDK
-async function authenticateUser() {
+async function authenticateUser(sdk) {
     try {
         authStatusElement.textContent = 'Authenticating...';
-
-        // Check if SDK is available and has user context
-        if (!sdk || !sdk.context || !sdk.context.user) {
-            console.warn('SDK context not available - may not be running in Farcaster client');
-
-            // In development mode, simulate a demo user
-            if (appState.environment === 'development') {
-                console.log('Development mode: using demo user');
+        
+        // Check if SDK has user context
+        if (sdk.context && sdk.context.user) {
+            const user = sdk.context.user;
+            
+            if (user && user.username) {
+                // Authentication successful
                 appState.user = {
-                    username: 'demo-user',
-                    displayName: 'Demo User',
+                    username: user.username,
+                    displayName: user.displayName || user.username,
                     isAuthenticated: true
                 };
-                updateUserDisplay();
-                return;
+                
+                appState.environment = 'farcaster';
+                environmentElement.textContent = 'Farcaster Client';
+                console.log('Authentication successful:', appState.user);
+            } else {
+                throw new Error('User data not available');
             }
-
-            throw new Error('SDK context not available');
-        }
-
-        // Get user information from SDK context
-        const user = sdk.context.user;
-
-        if (user && user.username) {
-            // Authentication successful - user data is available
+        } else if (isDevelopment) {
+            // Development mode
             appState.user = {
-                username: user.username,
-                displayName: user.displayName || user.username,
+                username: 'demo-user',
+                displayName: 'Demo User',
                 isAuthenticated: true
             };
-
-            console.log('Authentication successful:', appState.user);
+            appState.environment = 'development';
+            environmentElement.textContent = 'Development Mode';
+            console.log('Development mode: using demo user');
         } else {
-            // No user data available - authentication failed
-            throw new Error('User data not available');
+            throw new Error('SDK context not available');
         }
-
+        
         updateUserDisplay();
-
+        
     } catch (error) {
         console.error('Authentication error:', error);
         handleAuthenticationError(error);
@@ -242,12 +137,10 @@ async function authenticateUser() {
 // Update user display in the UI
 function updateUserDisplay() {
     if (appState.user.isAuthenticated) {
-        // Requirements 2.2 and 2.3: Display username and display name when authentication succeeds
         authStatusElement.textContent = 'Authenticated';
         usernameElement.textContent = `Username: ${appState.user.username}`;
         displayNameElement.textContent = `Display Name: ${appState.user.displayName}`;
     } else {
-        // Requirement 2.4: Display "Not authenticated" message if authentication fails
         authStatusElement.textContent = 'Not authenticated';
         usernameElement.textContent = 'Username: Not available';
         displayNameElement.textContent = 'Display Name: Not available';
@@ -276,7 +169,7 @@ function updateUptime() {
     const uptimeSeconds = Math.floor(uptimeMs / 1000);
     const minutes = Math.floor(uptimeSeconds / 60);
     const seconds = uptimeSeconds % 60;
-
+    
     if (minutes > 0) {
         uptimeElement.textContent = `Uptime: ${minutes}m ${seconds}s`;
     } else {
@@ -286,8 +179,7 @@ function updateUptime() {
 
 // Initialize app information
 function initializeAppInfo() {
-    // Set last updated time (simulating build time)
-    const buildDate = new Date('2024-01-01'); // This would typically come from build process
+    const buildDate = new Date('2024-01-01');
     lastUpdatedElement.textContent = buildDate.toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'long',
@@ -295,45 +187,99 @@ function initializeAppInfo() {
     });
 }
 
+// Handle authentication errors
+function handleAuthenticationError(error) {
+    appState.user = {
+        username: null,
+        displayName: null,
+        isAuthenticated: false
+    };
+    
+    authStatusElement.textContent = 'Not authenticated';
+    usernameElement.textContent = 'Username: Not available';
+    displayNameElement.textContent = 'Display Name: Not available';
+    
+    appState.environment = 'error';
+    environmentElement.textContent = 'Error';
+    
+    console.error('Authentication error:', error);
+}
+
 // Handle initialization errors
 function handleInitializationError(error) {
     console.error('Initialization error:', error);
-
-    // Show error in loading element
+    
     loadingElement.innerHTML = `
         <div class="error">
             <p>Error loading app: ${error.message}</p>
             <p>Please try refreshing the page.</p>
         </div>
     `;
-
-    // Also update app status if elements are available
+    
     if (appReadyStatusElement) {
         appReadyStatusElement.textContent = 'App failed to load';
     }
-
-    // If it's an SDK error, show specific guidance
+    
     if (error.message.includes('SDK')) {
         loadingElement.innerHTML += '<p><small>Note: This app requires running in a Farcaster client.</small></p>';
     }
 }
 
-// Handle authentication errors
-function handleAuthenticationError(error) {
-    // Set user state to not authenticated
-    appState.user = {
-        username: null,
-        displayName: null,
-        isAuthenticated: false
-    };
-
-    // Update UI to show "Not authenticated" as required by requirement 2.4
-    authStatusElement.textContent = 'Not authenticated';
-    usernameElement.textContent = 'Username: Not available';
-    displayNameElement.textContent = 'Display Name: Not available';
-
-    console.error('Authentication error:', error);
+// Main app initialization
+async function initializeApp() {
+    try {
+        console.log("🚀 Initializing Farcaster Mini App...");
+        
+        // Initialize DOM elements
+        initializeDOMElements();
+        
+        // Update SDK status
+        sdkStatusElement.textContent = 'SDK Status: Waiting for Farcaster SDK...';
+        
+        // Wait for the real Farcaster SDK to be available
+        const sdk = await waitForFarcasterSDK();
+        
+        // Update SDK status
+        sdkStatusElement.textContent = 'SDK Status: SDK Found';
+        appState.sdkInitialized = true;
+        
+        // Initialize app components
+        updateCurrentTime();
+        setInterval(updateCurrentTime, 1000);
+        setInterval(updateUptime, 1000);
+        initializeAppInfo();
+        
+        // Authenticate user
+        await authenticateUser(sdk);
+        
+        // Mark app as loaded
+        appState.isLoaded = true;
+        
+        // Show content and hide loading
+        loadingElement.classList.add('hidden');
+        contentElement.classList.remove('hidden');
+        appReadyStatusElement.textContent = 'App is ready! ✅';
+        
+        // Small delay to ensure DOM is fully rendered (prevent jitter)
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        // CRITICAL: Call sdk.actions.ready() ONLY after interface is fully ready
+        sdkStatusElement.textContent = 'SDK Status: Calling ready()...';
+        const readySuccess = await callSDKReady(sdk);
+        
+        if (readySuccess) {
+            sdkStatusElement.textContent = 'SDK Status: Ready called successfully ✅';
+        } else {
+            sdkStatusElement.textContent = 'SDK Status: Ready call failed ❌';
+        }
+        
+        console.log("✅ App initialization complete - interface should be visible");
+        
+    } catch (error) {
+        console.error('Error initializing app:', error);
+        handleInitializationError(error);
+    }
 }
 
 // Start the app when DOM is loaded
-document.addEventListener('DOMContentLoaded', initializeApp);
+document.addEventListener("DOMContentLoaded", initializeApp);
