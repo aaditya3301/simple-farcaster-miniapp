@@ -1,0 +1,32 @@
+{
+  "name": "simple-farcaster-miniapp",
+  "version": "1.0.0",
+  "description": "A simple Hello World Farcaster Mini App demonstrating basic functionality",
+  "main": "index.html",
+  "type": "module",
+  "scripts": {
+    "dev": "npx serve . --port 3000",
+    "build": "echo \"Build complete - static files ready for deployment\"",
+    "start": "npx serve . --port 3000",
+    "preview": "npx serve . --port 4173",
+    "deploy": "vercel --prod",
+    "deploy:preview": "vercel",
+    "lint": "echo \"No linting configured\"",
+    "test": "echo \"No tests specified\"",
+    "clean": "echo \"No build artifacts to clean\""
+  },
+  "keywords": [
+    "farcaster",
+    "miniapp",
+    "web3",
+    "social"
+  ],
+  "author": "",
+  "license": "ISC",
+  "engines": {
+    "node": ">=22.11.0"
+  },
+  "dependencies": {
+    "@farcaster/miniapp-sdk": "^0.2.1"
+  }
+}

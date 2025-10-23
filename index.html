@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Farcaster Mini App</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body>
+    <div id="app">
+        <header>
+            <h1>Hello Farcaster Mini App!</h1>
+        </header>
+
+        <main>
+            <div id="loading" class="loading">
+                <p>Loading...</p>
+            </div>
+
+            <div id="content" class="content hidden">
+                <section class="user-info">
+                    <h2>User Profile</h2>
+                    <div id="user-profile">
+                        <p id="auth-status">Authenticating...</p>
+                        <p id="username"></p>
+                        <p id="display-name"></p>
+                    </div>
+                </section>
+
+                <section class="app-status">
+                    <h2>App Status</h2>
+                    <p id="current-time"></p>
+                    <p id="app-ready-status">App is loading...</p>
+                    <p id="app-version">Version: 1.0.0</p>
+                    <p id="sdk-status">SDK Status: Initializing...</p>
+                    <p id="uptime">Uptime: 0 seconds</p>
+                </section>
+
+                <section class="app-info">
+                    <h2>App Information</h2>
+                    <p><strong>Name:</strong> Simple Farcaster Mini App</p>
+                    <p><strong>Description:</strong> A basic Hello World Mini App demonstrating Farcaster SDK
+                        integration</p>
+                    <p><strong>Environment:</strong> <span id="environment">Unknown</span></p>
+                    <p><strong>Last Updated:</strong> <span id="last-updated"></span></p>
+                </section>
+            </div>
+        </main>
+
+        <footer>
+            <p>Simple Farcaster Mini App - Hello World</p>
+        </footer>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>
