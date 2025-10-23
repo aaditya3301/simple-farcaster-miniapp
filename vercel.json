@@ -1,10 +1,4 @@
 {
-  "rewrites": [
-    {
-      "source": "/.well-known/farcaster.json",
-      "destination": "/.well-known/farcaster.json"
-    }
-  ],
   "headers": [
     {
       "source": "/.well-known/farcaster.json",
@@ -36,8 +30,5 @@
         }
       ]
     }
-  ],
-  "buildCommand": "npm run build",
-  "outputDirectory": ".",
-  "installCommand": "npm install"
+  ]
 }
