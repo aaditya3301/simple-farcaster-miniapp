@@ -1,41 +1,53 @@
-// Simple Farcaster Mini App - FIXED for Splash Screen Issue
-// Calls sdk.actions.ready() immediately when SDK is detected
+// Simple Farcaster Mini App - Following Official Documentation
+// Properly imports and uses sdk.actions.ready()
 
-// CRITICAL: Call ready() as soon as possible
-(function callReadyImmediately() {
-    console.log("🚀 Starting immediate ready() call check...");
+// CRITICAL: Call sdk.actions.ready() as soon as SDK is available
+async function callSDKReady() {
+    console.log("🚀 Attempting to call sdk.actions.ready()...");
     
     let attempts = 0;
     const maxAttempts = 50; // 5 seconds max
     
-    function checkAndCallReady() {
+    while (attempts < maxAttempts) {
         attempts++;
-        console.log(`Attempt ${attempts}: Checking for Farcaster SDK...`);
+        console.log(`Attempt ${attempts}: Checking for SDK...`);
         
+        // Check for imported SDK
+        if (window.farcasterSdk?.actions?.ready) {
+            console.log("✅ Imported Farcaster SDK detected! Calling ready()...");
+            try {
+                await window.farcasterSdk.actions.ready();
+                console.log("� SUCCESS: sSdk.actions.ready() called - splash screen should be hidden!");
+                return true;
+            } catch (error) {
+                console.error("❌ Error calling ready():", error);
+                return false;
+            }
+        }
+        
+        // Check for injected SDK (fallback)
         if (window.farcaster?.actions?.ready) {
-            console.log("✅ Farcaster SDK detected! Calling ready()...");
-            
-            window.farcaster.actions.ready()
-                .then(() => {
-                    console.log("🎉 SUCCESS: sdk.actions.ready() called - splash screen should be hidden!");
-                })
-                .catch(error => {
-                    console.error("❌ Error calling ready():", error);
-                });
-            
-            return; // Stop checking once we call ready()
+            console.log("✅ Injected Farcaster SDK detected! Calling ready()...");
+            try {
+                await window.farcaster.actions.ready();
+                console.log("🎉 SUCCESS: window.farcaster.actions.ready() called - splash screen should be hidden!");
+                return true;
+            } catch (error) {
+                console.error("❌ Error calling ready():", error);
+                return false;
+            }
         }
         
-        if (attempts < maxAttempts) {
-            setTimeout(checkAndCallReady, 100);
-        } else {
-            console.log("⏰ Timeout: No Farcaster SDK found (probably local testing)");
-        }
+        // Wait 100ms before next attempt
+        await new Promise(resolve => setTimeout(resolve, 100));
     }
     
-    // Start checking immediately
-    checkAndCallReady();
-})();
+    console.log("⏰ Timeout: No Farcaster SDK found (probably local testing)");
+    return false;
+}
+
+// Call ready immediately when script loads
+callSDKReady();
 
 // App state
 let appState = {
@@ -70,13 +82,20 @@ function initializeDOMElements() {
     lastUpdatedElement = document.getElementById('last-updated');
 }
 
+// Get SDK (imported or injected)
+function getSDK() {
+    return window.farcasterSdk || window.farcaster;
+}
+
 // Authenticate user
 async function authenticateUser() {
     try {
         authStatusElement.textContent = 'Authenticating...';
         
-        if (window.farcaster?.context?.user) {
-            const user = window.farcaster.context.user;
+        const sdk = getSDK();
+        
+        if (sdk?.context?.user) {
+            const user = sdk.context.user;
             
             appState.user = {
                 username: user.username || 'farcaster-user',
@@ -87,7 +106,7 @@ async function authenticateUser() {
             appState.environment = 'farcaster';
             environmentElement.textContent = 'Farcaster Client';
             console.log('Authentication successful:', appState.user);
-        } else if (window.farcaster) {
+        } else if (sdk) {
             // SDK exists but no user context
             appState.user = {
                 username: null,
@@ -194,7 +213,8 @@ async function initializeApp() {
         initializeDOMElements();
         
         // Update SDK status
-        if (window.farcaster) {
+        const sdk = getSDK();
+        if (sdk) {
             sdkStatusElement.textContent = 'SDK Status: Farcaster SDK Found ✅';
         } else {
             sdkStatusElement.textContent = 'SDK Status: Not found (Local Testing)';

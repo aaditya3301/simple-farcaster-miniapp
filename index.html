@@ -59,14 +59,14 @@
         </footer>
     </div>
 
-    <!-- Wait for Farcaster SDK to be injected by the client -->
-    <script>
-        // Wait for Farcaster SDK to be injected by the client
-        window.addEventListener("DOMContentLoaded", () => {
-            console.log("📡 Waiting for Farcaster SDK injection...");
-        });
+    <!-- Load Farcaster Mini App SDK -->
+    <script type="module">
+        // Import and make SDK available globally
+        import { sdk } from '@farcaster/miniapp-sdk';
+        window.farcasterSdk = sdk;
+        console.log('Farcaster SDK imported and available');
     </script>
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
 </body>
 
 </html>
