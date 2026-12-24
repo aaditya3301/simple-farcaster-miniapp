@@ -1,6 +1,6 @@
 # Simple Farcaster Mini App
 
-A simple "Hello World" Farcaster Mini App that demonstrates basic Mini App functionality including user authentication, basic UI, and proper SDK integration. This serves as the foundation for building the Cast Colony game.
+A simple "Hello World" Farcaster Mini App that demonstrates basic Mini App functionality including basic user-context display, UI, and SDK integration. This serves as the foundation for building the Cast Colony game.
 
 ## Project Structure
 
@@ -171,3 +171,6 @@ The app uses the official `@farcaster/miniapp-sdk` to:
 5. Submit for Farcaster app discovery
 
 This foundation can be extended to build more complex Farcaster Mini Apps like Cast Colony.
+## Authentication boundary
+
+Client-side Farcaster context is not proof of server-side authentication or wallet ownership. Validate signed identity before using it to authorize any backend access. This demo has no verified production authentication service.
